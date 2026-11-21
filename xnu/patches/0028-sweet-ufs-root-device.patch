@@ -41,7 +41,7 @@ diff --git a/bsd/dev/sweet_ufs.c b/bsd/dev/sweet_ufs.c
 new file mode 100644
 --- /dev/null
 +++ b/bsd/dev/sweet_ufs.c
-@@ -0,0 +1,536 @@
+@@ -0,0 +1,541 @@
 +/*
 + * SWEET internal UFS root device (read-only).
 + *
@@ -538,7 +538,12 @@ new file mode 100644
 +		}
 +	}
 +	if (!error) {
-+		error = ufs_find_partition(want);
++		/* the multi-boot layout names the iOS volume "ios" and leaves "userdata" to Android; the first layout has only "userdata" */
++		if (strcmp(want, "userdata") == 0 && ufs_find_partition("ios") == 0) {
++			strlcpy(want, "ios", sizeof(want));
++		} else {
++			error = ufs_find_partition(want);
++		}
 +	}
 +	lck_mtx_unlock(&sweet_ufs_lock);
 +	if (error) {
