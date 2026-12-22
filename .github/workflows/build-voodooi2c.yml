@@ -1,0 +1,34 @@
+name: Build VoodooI2C LunarLake
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: self-hosted
+    steps:
+    - name: Checkout Patched VoodooI2C
+      uses: actions/checkout@v4
+      with:
+        repository: EmirCakir7/VoodooI2C
+        ref: master
+        submodules: recursive
+        fetch-depth: 100
+    - name: Checkout MacKernelSDK
+      uses: actions/checkout@v4
+      with:
+        repository: acidanthera/MacKernelSDK
+        path: MacKernelSDK
+    - name: VoodooInput Bootstrap
+      run: |
+        src=$(/usr/bin/curl -Lfs https://raw.githubusercontent.com/acidanthera/VoodooInput/master/VoodooInput/Scripts/bootstrap.sh) && eval "$src" && mv VoodooInput Dependencies
+    - name: Build Release VoodooI2C (x86_64)
+      run: |
+        xcodebuild -workspace VoodooI2C.xcworkspace -scheme VoodooI2C -derivedDataPath build -configuration Release ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO
+        ls -la build/Build/Products/Release/
+    - uses: actions/upload-artifact@v4
+      with:
+        name: VoodooI2C-LunarLake-x86_64
+        path: |
+          build/Build/Products/Release/VoodooI2C.kext
+          build/Build/Products/Release/VoodooI2CHID.kext
