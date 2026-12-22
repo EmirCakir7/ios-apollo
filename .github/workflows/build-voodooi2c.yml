@@ -25,14 +25,14 @@ jobs:
         mkdir -p Dependencies/VoodooInput
         git clone --depth 1 https://github.com/acidanthera/VoodooInput.git /tmp/vi_src
         cp -R /tmp/vi_src/VoodooInput/VoodooInputMultitouch Dependencies/VoodooInput/
+        cp -R /tmp/vi_src/VoodooInput/VoodooInputMultitouch Dependencies/
         URL=$(curl -s https://api.github.com/repos/acidanthera/VoodooInput/releases/latest | grep browser_download_url | grep RELEASE.zip | head -n 1 | cut -d '"' -f 4)
         curl -Lfs "$URL" -o /tmp/vi_rel.zip
         unzip -qo /tmp/vi_rel.zip -d Dependencies/VoodooInput/
         rm -rf /tmp/vi_src /tmp/vi_rel.zip
-        ls -la Dependencies/VoodooInput/
     - name: Build Release VoodooI2C (x86_64)
       run: |
-        xcodebuild -workspace VoodooI2C.xcworkspace -scheme VoodooI2C -derivedDataPath build -configuration Release ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO MACOSX_DEPLOYMENT_TARGET=12.0
+        xcodebuild -workspace VoodooI2C.xcworkspace -scheme VoodooI2C -derivedDataPath build -configuration Release ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO MACOSX_DEPLOYMENT_TARGET=12.0 "HEADER_SEARCH_PATHS=\$(inherited) $PWD/Dependencies/VoodooInput"
         ls -la build/Build/Products/Release/
     - uses: actions/upload-artifact@v4
       with:
