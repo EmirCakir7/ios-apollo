@@ -1,0 +1,42 @@
+name: Build IntelBluetoothFirmware LunarLake
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: self-hosted
+    steps:
+    - name: Checkout IntelBluetoothFirmware
+      uses: actions/checkout@v4
+      with:
+        repository: EmirCakir7/IntelBluetoothFirmware
+        ref: master
+        fetch-depth: 10
+    - name: Checkout MacKernelSDK
+      uses: actions/checkout@v4
+      with:
+        repository: acidanthera/MacKernelSDK
+        path: MacKernelSDK
+    - name: Patch hw_variant 0x1e and add ibt-0190-0041 firmware
+      run: |
+        python3 -c '
+        p = "IntelBluetoothFirmware/IntelBluetoothOpsGen3.cpp"
+        s = open(p).read()
+        s = s.replace("        case 0x1c:\n            /* Display version information of TLV type */", "        case 0x1c:\n        case 0x1e:\n            /* Display version information of TLV type */", 1)
+        s = s.replace("        case 0x1c:    /* Gale Peak (GaP) */", "        case 0x1c:    /* Gale Peak (GaP) */\n        case 0x1e:    /* BlazarI (Lunar Lake) */", 1)
+        open(p, "w").write(s)
+        assert "case 0x1e:" in s
+        print("Patched IntelBluetoothOpsGen3.cpp with case 0x1e!")
+        '
+        curl -Lfs "https://gitlab.com/kernel-firmware/linux-firmware/-/raw/main/intel/ibt-0190-0041-usb.sfi" -o IntelBluetoothFirmware/fw/ibt-0190-0041.sfi
+        curl -Lfs "https://gitlab.com/kernel-firmware/linux-firmware/-/raw/main/intel/ibt-0190-0041-usb.ddc" -o IntelBluetoothFirmware/fw/ibt-0190-0041.ddc
+        ls -lh IntelBluetoothFirmware/fw/ibt-0190-0041.*
+    - name: Build IntelBluetoothFirmware Release (x86_64)
+      run: |
+        xcodebuild -project IntelBluetoothFirmware.xcodeproj -scheme IntelBluetoothFirmware -derivedDataPath build -configuration Release ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO MACOSX_DEPLOYMENT_TARGET=12.0
+        ls -la build/Build/Products/Release/
+    - uses: actions/upload-artifact@v4
+      with:
+        name: IntelBluetoothFirmware-LunarLake-x86_64
+        path: build/Build/Products/Release/IntelBluetoothFirmware.kext
