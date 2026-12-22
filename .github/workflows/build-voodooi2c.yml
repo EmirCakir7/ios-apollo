@@ -21,11 +21,10 @@ jobs:
         path: MacKernelSDK
     - name: VoodooInput Prebuilt SDK
       run: |
-        rm -rf Dependencies/VoodooInput VoodooInput
-        mkdir -p Dependencies/VoodooInput
+        rm -rf Dependencies/VoodooInput VoodooInput /tmp/vi_src /tmp/vi_rel.zip
+        mkdir -p Dependencies/VoodooInput/VoodooInput
         git clone --depth 1 https://github.com/acidanthera/VoodooInput.git /tmp/vi_src
-        cp -R /tmp/vi_src/VoodooInput/VoodooInput/* Dependencies/VoodooInput/
-        # Download prebuilt VoodooInput.kext from Acidanthera latest release
+        cp -R /tmp/vi_src/VoodooInput/* Dependencies/VoodooInput/VoodooInput/
         URL=$(curl -s https://api.github.com/repos/acidanthera/VoodooInput/releases/latest | grep browser_download_url | grep RELEASE.zip | head -n 1 | cut -d '"' -f 4)
         curl -Lfs "$URL" -o /tmp/vi_rel.zip
         unzip -qo /tmp/vi_rel.zip -d Dependencies/VoodooInput/
